@@ -1312,7 +1312,7 @@ tr:hover td{background:var(--gray-50)}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION='11.25';
+const APP_VERSION='11.26';
 let scurveCutoffWeek=null; // v11.14 ใช้ตอนออกรายงานย้อนหลัง: เส้น % จริงแสดงถึงสัปดาห์ที่ออกรายงานเท่านั้น
 document.addEventListener('input',e=>{if(e.target&&e.target.closest&&e.target.closest('#item-rows')){updateFormDiscountNote();onContractValInput();}});
 const APP_NAME='UD-CM Hub ระบบบริหารงานก่อสร้าง';
@@ -3341,6 +3341,7 @@ const MANUAL_SECTIONS=[
 
 {id:'changelog',title:'มีอะไรใหม่ในแต่ละเวอร์ชัน',html:`
 <ul class="cl">
+<li><b>v11.26</b> — บันทึกการทำงาน: ติ๊ก "ไม่มีการดำเนินงานในวันนี้" แล้วเหตุผลเริ่มต้นเป็น <b>ผู้รับจ้างหยุดงาน</b> (เดิม วันหยุด) · ปุ่มทำทั้งสัปดาห์ก็ใช้ค่านี้</li>
 <li><b>v11.25</b> — พิมพ์รายงาน: ช่องปัญหา-อุปสรรค วิธีการแก้ไข และความเห็นของผู้ควบคุมงาน (รายงานประจำวัน) และปัญหา-อุปสรรค (รายงานประจำสัปดาห์ แสดงเป็นบรรทัดมีเส้น) ข้อความที่ยาวเกินบรรทัดจะตัดลงบรรทัดถัดไป ใช้บรรทัดว่างในกล่องก่อน กล่องจึงไม่สูงขึ้น</li>
 <li><b>v11.24</b> — แก้บั๊ก: ลบงานรายวันของรายการหนึ่งออกจนหมดในสัปดาห์นั้น แล้ว % ความก้าวหน้าไม่ลดตาม — ตอนนี้กลับไปเท่าสัปดาห์ก่อนหน้า (เฉพาะสัปดาห์ที่มีบันทึกรายวัน · รายการที่กรอก % เองไม่กระทบ)</li>
 <li><b>v11.23</b> — แก้ v11.22: หน้าพิมพ์รายงานวัดความกว้างช่องตามกระดาษ A4 (เดิมวัดตามความกว้างหน้าต่าง ทำให้จอกว้างแล้วไม่ตัดแถว)</li>
@@ -5617,7 +5618,7 @@ function wlInitWeek(p,w,preferDate){
   buildWeekItemRows(p,w,ex?w:null);
 }
 // ── v11.19 วันไม่มีการดำเนินงาน (เก็บใน dailyReports: noWork, noWorkReason) ──
-const NW_REASONS=['วันหยุด','ฝนตกหนัก','ผู้รับจ้างหยุดงาน','รอวัสดุ'];
+const NW_REASONS=['ผู้รับจ้างหยุดงาน','วันหยุด','ฝนตกหนัก','รอวัสดุ']; // v11.26 ตัวแรก = ค่าเริ่มต้นเมื่อติ๊ก "ไม่มีการดำเนินงาน"
 function wlNoWorkOf(p,ds){
   const d=(ds in wlDrDrafts)?wlDrDrafts[ds]:wlDrRecordFor(p,ds);
   if(d&&d.noWork)return{on:true,reason:d.noWorkReason||''};
