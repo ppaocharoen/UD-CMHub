@@ -1312,7 +1312,7 @@ tr:hover td{background:var(--gray-50)}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION='11.26';
+const APP_VERSION='11.27';
 let scurveCutoffWeek=null; // v11.14 ใช้ตอนออกรายงานย้อนหลัง: เส้น % จริงแสดงถึงสัปดาห์ที่ออกรายงานเท่านั้น
 document.addEventListener('input',e=>{if(e.target&&e.target.closest&&e.target.closest('#item-rows')){updateFormDiscountNote();onContractValInput();}});
 const APP_NAME='UD-CM Hub ระบบบริหารงานก่อสร้าง';
@@ -3341,6 +3341,7 @@ const MANUAL_SECTIONS=[
 
 {id:'changelog',title:'มีอะไรใหม่ในแต่ละเวอร์ชัน',html:`
 <ul class="cl">
+<li><b>v11.27</b> — บันทึกการทำงาน: ข้อความ "คงเหลือ" และป้าย (ครบแล้ว)/(คงเหลือ) ในรายการเลือกงาน นับยอด <b>ถึงวันที่ของวันนั้น</b> (เดิมนับรวมวันหลังด้วย จึงขึ้นครบตั้งแต่วันแรก) · กดบันทึกแล้วยอดสะสมของรายการใดเกินปริมาณ BOQ (หรือเกิน 100%) จะเตือนให้ยืนยันก่อน</li>
 <li><b>v11.26</b> — บันทึกการทำงาน: ติ๊ก "ไม่มีการดำเนินงานในวันนี้" แล้วเหตุผลเริ่มต้นเป็น <b>ผู้รับจ้างหยุดงาน</b> (เดิม วันหยุด) · ปุ่มทำทั้งสัปดาห์ก็ใช้ค่านี้</li>
 <li><b>v11.25</b> — พิมพ์รายงาน: ช่องปัญหา-อุปสรรค วิธีการแก้ไข และความเห็นของผู้ควบคุมงาน (รายงานประจำวัน) และปัญหา-อุปสรรค (รายงานประจำสัปดาห์ แสดงเป็นบรรทัดมีเส้น) ข้อความที่ยาวเกินบรรทัดจะตัดลงบรรทัดถัดไป ใช้บรรทัดว่างในกล่องก่อน กล่องจึงไม่สูงขึ้น</li>
 <li><b>v11.24</b> — แก้บั๊ก: ลบงานรายวันของรายการหนึ่งออกจนหมดในสัปดาห์นั้น แล้ว % ความก้าวหน้าไม่ลดตาม — ตอนนี้กลับไปเท่าสัปดาห์ก่อนหน้า (เฉพาะสัปดาห์ที่มีบันทึกรายวัน · รายการที่กรอก % เองไม่กระทบ)</li>
@@ -5501,6 +5502,9 @@ function saveWeekEntry(opts){
     });
     if(warnings.length&&!confirm(`% จริงสะสมลดลงจากสัปดาห์ก่อนหน้า:\n${warnings.join('\n')}\n\nยืนยันบันทึกต่อไป?`))return false;
   }
+  // v11.27 ยอดสะสมจากบันทึกรายวันเกิน BOQ → เตือนก่อน
+  const overs=dpOverLimitWarnings(p,wlDrafts);
+  if(overs.length&&!confirm(`ยอดสะสมจากบันทึกรายวันเกินปริมาณในสัญญา:\n${overs.join('\n')}\n\nตรวจว่าลงซ้ำหรือผิดวันหรือไม่ — ยืนยันบันทึกต่อไป?`))return false;
   // v11.15 บันทึกงานรายวันที่กรอกไว้ (ทุกวันที่แก้ในสัปดาห์นี้) ลงข้อมูลพร้อมกัน
   Object.keys(wlDrafts).forEach(d=>commitDpDay(p,d,wlDrafts[d]));
   wlCommitDr(p);
@@ -5985,13 +5989,26 @@ function applyDpDoneDelta(p,entries,sign){
     p.dpDone[e.entityId]=Math.max(0,cur);
   });
 }
-// ยอดทำไปแล้ว/คงเหลือของรายการหนึ่ง ณ ตอนนี้ — excludeEntryId ใช้หักยอดของแถวที่กำลังแก้ไขออกก่อน กันนับซ้ำ
-function getDpRemainInfo(p,entityId,excludeEntryId){
+// ยอดทำไปแล้ว/คงเหลือของรายการหนึ่ง — excludeEntryId ใช้หักยอดของแถวที่กำลังแก้ไขออกก่อน กันนับซ้ำ
+// v11.27 asOfDate ('YYYY-MM-DD'): นับเฉพาะบันทึกรายวันที่วันที่ ≤ asOfDate (ไม่นับวันหลัง) · ไม่ระบุ = ยอดรวมทั้งโครงการ (p.dpDone) แบบเดิม
+function getDpRemainInfo(p,entityId,excludeEntryId,asOfDate){
   if(!entityId||entityId===DP_NONE_VALUE)return null;
   const info=resolveDpEntityInfo(p,entityId);
   if(!info)return null;
   const prevEntry=excludeEntryId?(p.dailyProgress||[]).find(x=>x.id===excludeEntryId):null;
+  let asOfDone=null;
+  if(asOfDate){
+    asOfDone={};
+    (p.dailyProgress||[]).forEach(e=>{
+      if(!e.date||e.date>asOfDate||e.entityId===DP_NONE_VALUE)return;
+      if(excludeEntryId&&e.id===excludeEntryId)return;
+      if(e.entityId!==entityId&&String(e.entityId).indexOf(entityId+'::')!==0)return;
+      const ei=resolveDpEntityInfo(p,e.entityId);
+      if(ei)asOfDone[e.entityId]=(asOfDone[e.entityId]||0)+dpEntryAmount(ei,e);
+    });
+  }
   const doneOf=id=>{
+    if(asOfDone)return Math.max(0,asOfDone[id]||0);
     let d=(p.dpDone&&p.dpDone[id])||0;
     if(prevEntry&&prevEntry.entityId===id){const pi=resolveDpEntityInfo(p,id);if(pi)d-=dpEntryAmount(pi,prevEntry)}
     return Math.max(0,d);
@@ -6364,19 +6381,19 @@ function dpRemainStatus(r){
   if(r.remainPct<0.005)return 'done';
   return r.done>0.0001?'prog':'';
 }
-function buildDpEntityOptionsHtml(p,selected){
+function buildDpEntityOptionsHtml(p,selected,asOfDate){ // v11.27 asOfDate = วันที่ของการ์ด → ป้ายคงเหลือนับถึงวันนั้น
   let html='<option value="">— เลือกรายการ —</option>';
   html+=`<option value="${DP_NONE_VALUE}" ${selected===DP_NONE_VALUE?'selected':''}>ไม่มีการดำเนินงาน (วันหยุด/ไม่ได้ปฏิบัติงาน)</option>`;
   html+=`<option value="${DP_OTHER_VALUE}" ${selected===DP_OTHER_VALUE?'selected':''}>งานอื่นนอกรายการ (พิมพ์รายละเอียดเอง)</option>`;
   allPlanItems(p).forEach(item=>{
-    const mainRemain=getDpRemainInfo(p,item.id,null);
+    const mainRemain=getDpRemainInfo(p,item.id,null,asOfDate);
     const mst=dpRemainStatus(mainRemain);
     const mainSuffix=mainRemain?(mst==='done'?' (ครบแล้ว)':` (คงเหลือ ${fmt(mainRemain.remain,2)}%)`):'';
     const mcls=[(item.subItems&&item.subItems.length)?'dpo-main':'',mst?'dpo-'+mst:''].filter(Boolean).join(' ');
     html+=`<option value="${escH(item.id)}"${mcls?` class="${mcls}"`:''} ${selected===item.id?'selected':''}>${escH(item.name)}${mainSuffix}</option>`;
     (item.subItems||[]).forEach(s=>{
       const val=item.id+'::'+s.id;
-      const subRemain=getDpRemainInfo(p,val,null);
+      const subRemain=getDpRemainInfo(p,val,null,asOfDate);
       const sst=dpRemainStatus(subRemain);
       const subSuffix=subRemain?(sst==='done'?' (ครบแล้ว)':` (คงเหลือ ${fmt(subRemain.remain,2)} ${escH(s.unit||'')} · ${fmt(subRemain.remainPct,2)}%)`):'';
       html+=`<option value="${val}"${sst?` class="dpo-${sst}"`:''} data-qty="${Number(s.qty||0)}" data-unit="${escH(s.unit||'')}" ${selected===val?'selected':''}>— ${escH(s.name)}${subSuffix}</option>`;
@@ -6458,7 +6475,7 @@ function addDpEntryRow(dateStr,existing){
   row.style.cssText='display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap';
   if(existing&&existing.id)row.dataset.entryId=existing.id;
   if(existing&&existing.elems&&existing.elems.length)row.dataset.elems=JSON.stringify(existing.elems);
-  const selHtml=buildDpEntityOptionsHtml(p,existing?existing.entityId:'');
+  const selHtml=buildDpEntityOptionsHtml(p,existing?existing.entityId:'',dateStr);
   const isSub=!!(existing&&existing.entityId&&existing.entityId.indexOf('::')>=0);
   row.innerHTML=`
     <select class="dp-entity-select" style="flex:2;min-width:180px" onchange="onDpEntitySelectChange(this)">${selHtml}</select>
@@ -6519,7 +6536,8 @@ function updateDpRemainHint(row){
   if(!p||!hintSpan)return;
   const sel=row.querySelector('.dp-entity-select');
   const entityId=sel?sel.value:'';
-  const info=getDpRemainInfo(p,entityId,row.dataset.entryId||null);
+  const box=row.closest('[data-date]');
+  const info=getDpRemainInfo(p,entityId,row.dataset.entryId||null,box?box.dataset.date:null); // v11.27 นับถึงวันที่ของแถวนี้
   hintSpan.textContent=info?(info.isSub?`คงเหลือ ${fmt(info.remain,2)} ${info.unit} (${fmt(info.remainPct,2)}%)`:`คงเหลือ ${fmt(info.remain,2)}%`):'';
 }
 function onDpQtyInput(inp){
@@ -7085,6 +7103,27 @@ function collectDpDayEntries(dateStr){
   entries.forEach(e=>{delete e._row});
   return entries;
 }
+// v11.27 ตรวจยอดสะสมเกิน BOQ ก่อนบันทึก — drafts = { 'YYYY-MM-DD': [entries ของวันนั้น] } (แทนที่ข้อมูลเดิมของวันนั้น)
+// ตรวจเฉพาะรายการที่อยู่ใน drafts · งานย่อยเทียบปริมาณ BOQ · รายการหลักที่ไม่มีงานย่อยเทียบ 100% → ข้อความเตือน []
+function dpOverLimitWarnings(p,drafts){
+  const days=Object.keys(drafts||{});
+  if(!days.length)return[];
+  const list=(p.dailyProgress||[]).filter(e=>days.indexOf(e.date)<0);
+  days.forEach(d=>list.push(...(drafts[d]||[])));
+  const touched=new Set();
+  days.forEach(d=>(drafts[d]||[]).forEach(e=>{if(e.entityId&&e.entityId!==DP_NONE_VALUE&&e.entityId!==DP_OTHER_VALUE)touched.add(e.entityId)}));
+  const out=[];
+  touched.forEach(id=>{
+    const info=resolveDpEntityInfo(p,id);
+    if(!info)return;
+    if(!info.isSub){const it=findItemAny(p,id);if(it&&it.subItems&&it.subItems.length)return}
+    const total=info.isSub?info.qtyTotal:100;
+    if(!(total>0))return;
+    const sum=list.filter(e=>e.entityId===id).reduce((s,e)=>s+dpEntryAmount(info,e),0);
+    if(sum>total+0.005)out.push(info.isSub?`${info.name}: ลงรวม ${fmt(sum,2)} ${info.unit} > BOQ ${fmt(total,2)} ${info.unit}`:`${info.name}: ลงรวม ${fmt(sum,2)}% > 100%`);
+  });
+  return out;
+}
 function commitDpDay(p,dateStr,entries){
   p.dpDone=p.dpDone||{};
   const oldEntries=(p.dailyProgress||[]).filter(e=>e.date===dateStr);
@@ -7097,6 +7136,8 @@ function saveDpDay(dateStr){
   const p=projects.find(x=>x.id===currentId);
   if(!p)return;
   const entries=collectDpDayEntries(dateStr);
+  const overs=dpOverLimitWarnings(p,{[dateStr]:entries}); // v11.27
+  if(overs.length&&!confirm(`ยอดสะสมจากบันทึกรายวันเกินปริมาณในสัญญา:\n${overs.join('\n')}\n\nตรวจว่าลงซ้ำหรือผิดวันหรือไม่ — ยืนยันบันทึกต่อไป?`))return;
   commitDpDay(p,dateStr,entries);
   save(projects);
   toast(`บันทึกความก้าวหน้ารายวัน (${thDate(dateStr)}) แล้ว`);
