@@ -1312,7 +1312,7 @@ tr:hover td{background:var(--gray-50)}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION='11.27';
+const APP_VERSION='11.28';
 let scurveCutoffWeek=null; // v11.14 ใช้ตอนออกรายงานย้อนหลัง: เส้น % จริงแสดงถึงสัปดาห์ที่ออกรายงานเท่านั้น
 document.addEventListener('input',e=>{if(e.target&&e.target.closest&&e.target.closest('#item-rows')){updateFormDiscountNote();onContractValInput();}});
 const APP_NAME='UD-CM Hub ระบบบริหารงานก่อสร้าง';
@@ -3341,6 +3341,7 @@ const MANUAL_SECTIONS=[
 
 {id:'changelog',title:'มีอะไรใหม่ในแต่ละเวอร์ชัน',html:`
 <ul class="cl">
+<li><b>v11.28</b> — รายงานประจำวัน: วันไม่มีการดำเนินงานที่ติดกัน รวมเป็นฉบับเดียวได้เฉพาะในสัปดาห์เดียวกัน (เดิมรวบวันของสัปดาห์ก่อนมาด้วย) · เพิ่มเหตุผล <b>ยังไม่เข้างาน</b></li>
 <li><b>v11.27</b> — บันทึกการทำงาน: ข้อความ "คงเหลือ" และป้าย (ครบแล้ว)/(คงเหลือ) ในรายการเลือกงาน นับยอด <b>ถึงวันที่ของวันนั้น</b> (เดิมนับรวมวันหลังด้วย จึงขึ้นครบตั้งแต่วันแรก) · กดบันทึกแล้วยอดสะสมของรายการใดเกินปริมาณ BOQ (หรือเกิน 100%) จะเตือนให้ยืนยันก่อน</li>
 <li><b>v11.26</b> — บันทึกการทำงาน: ติ๊ก "ไม่มีการดำเนินงานในวันนี้" แล้วเหตุผลเริ่มต้นเป็น <b>ผู้รับจ้างหยุดงาน</b> (เดิม วันหยุด) · ปุ่มทำทั้งสัปดาห์ก็ใช้ค่านี้</li>
 <li><b>v11.25</b> — พิมพ์รายงาน: ช่องปัญหา-อุปสรรค วิธีการแก้ไข และความเห็นของผู้ควบคุมงาน (รายงานประจำวัน) และปัญหา-อุปสรรค (รายงานประจำสัปดาห์ แสดงเป็นบรรทัดมีเส้น) ข้อความที่ยาวเกินบรรทัดจะตัดลงบรรทัดถัดไป ใช้บรรทัดว่างในกล่องก่อน กล่องจึงไม่สูงขึ้น</li>
@@ -5622,7 +5623,7 @@ function wlInitWeek(p,w,preferDate){
   buildWeekItemRows(p,w,ex?w:null);
 }
 // ── v11.19 วันไม่มีการดำเนินงาน (เก็บใน dailyReports: noWork, noWorkReason) ──
-const NW_REASONS=['ผู้รับจ้างหยุดงาน','วันหยุด','ฝนตกหนัก','รอวัสดุ']; // v11.26 ตัวแรก = ค่าเริ่มต้นเมื่อติ๊ก "ไม่มีการดำเนินงาน"
+const NW_REASONS=['ผู้รับจ้างหยุดงาน','ยังไม่เข้างาน','วันหยุด','ฝนตกหนัก','รอวัสดุ']; // v11.28 เพิ่ม ยังไม่เข้างาน // v11.26 ตัวแรก = ค่าเริ่มต้นเมื่อติ๊ก "ไม่มีการดำเนินงาน"
 function wlNoWorkOf(p,ds){
   const d=(ds in wlDrDrafts)?wlDrDrafts[ds]:wlDrRecordFor(p,ds);
   if(d&&d.noWork)return{on:true,reason:d.noWorkReason||''};
@@ -6267,12 +6268,13 @@ function buildDpReportLines(p,dFrom,dTo){
   }).filter(Boolean).filter((l,i,a)=>!(l.e&&l.e.entityId===DP_NONE_VALUE&&a.findIndex(x=>x.e&&x.e.entityId===DP_NONE_VALUE&&x.text===l.text)<i)); // ช่วงวันหยุด: ไม่ซ้ำบรรทัด
 }
 // v11.19 รวมวันไม่มีการดำเนินงานที่ติดกันและเหตุผลเดียวกัน เป็นรายงานช่วงวันที่ (เสมือน ไม่แก้ข้อมูลจริง)
+// v11.28 รวมเฉพาะภายในสัปดาห์เดียวกัน — ข้ามสัปดาห์แล้วเริ่มช่วงใหม่ (เดิมสัปดาห์ถัดไปขึ้นช่วงที่เริ่มจากสัปดาห์ก่อน)
 function drNextDay(ds){const d=new Date(ds+'T00:00:00');d.setDate(d.getDate()+1);return fmtDateInput(d)}
 function drMergeNoWork(p){
   const all=(p.dailyReports||[]).slice().sort((a,b)=>a.date<b.date?-1:1),out=[];
   all.forEach(d=>{
     const last=out[out.length-1];
-    if(d.noWork&&!d.dateTo&&last&&last._nw&&(last.noWorkReason||'')===(d.noWorkReason||'')&&drNextDay(last.dateTo||last.date)===d.date){
+    if(d.noWork&&!d.dateTo&&last&&last._nw&&(last.noWorkReason||'')===(d.noWorkReason||'')&&drNextDay(last.dateTo||last.date)===d.date&&periodOfDate(p,last.date)===periodOfDate(p,d.date)){
       last.dateTo=d.date;last._ids.push(d.id);
       if(d.issue&&!String(last.issue||'').split('\n').includes(d.issue))last.issue=(last.issue?last.issue+'\n':'')+d.issue;
       if(d.comment&&!String(last.comment||'').split('\n').includes(d.comment))last.comment=(last.comment?last.comment+'\n':'')+d.comment;
