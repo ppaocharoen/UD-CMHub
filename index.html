@@ -447,6 +447,58 @@ tr:hover td{background:var(--gray-50)}
 .dp-entity-select option.dpo-done{color:var(--gray-400)}
 .dp-entity-select.dpo-prog{color:var(--blue);font-weight:600}
 .dp-entity-select.dpo-done{color:var(--gray-500)}
+
+/* ── v11.30 มือถือ (จอแคบ ≤ 640px) — จอ PC ไม่เปลี่ยน ── */
+.wl-del-m{display:none}
+@media(max-width:640px){
+  .topbar{padding:0 10px;gap:8px}
+  .topbar .tb-lbl,#app-version-badge{display:none}
+  .topbar .tb-acts{flex-wrap:nowrap!important;gap:6px!important;flex:none}
+  .topbar .tb-acts .btn-sm{padding:6px 10px;white-space:nowrap}
+  #btn-cloud{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+  .page{padding:12px}
+  /* หน้าต่าง (modal) เต็มจอ + แถบปุ่มล่างติดจอ */
+  .modal-overlay{align-items:stretch}
+  .modal-overlay .modal{width:100%!important;max-width:100%;height:100%;height:100dvh;max-height:100dvh;border-radius:0;padding:14px 14px 0}
+  .modal-footer{position:sticky;bottom:0;z-index:6;background:#fff;margin:16px -14px 0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));flex-wrap:wrap;box-shadow:0 -4px 10px rgba(0,0,0,.06)}
+  .modal-footer>button{flex:1 1 auto;white-space:nowrap}
+  #wl-foot-note,#w-delete-btn{display:none!important}
+  .wl-del-m{display:block;margin:10px 0 4px}.wl-del-m button{width:100%}
+  /* บันทึกการทำงาน: ปุ่มของวัน */
+  .wl-h{align-items:flex-start}
+  #wl-day-btns{display:grid!important;grid-template-columns:1fr 1fr;width:100%;gap:6px!important}
+  #wl-day-btns>button{white-space:nowrap;padding:8px 6px}
+  #wl-day-btns>button:first-child{grid-column:1/-1}
+  .wl-d{padding:3px 0 12px}
+  .wl-d.off:before{bottom:2px}
+  /* สภาพอากาศ: ช่องเวลาแสดงเมื่อติ๊ก */
+  .wl-wx{grid-template-columns:1fr 112px!important}
+  .wl-wx>label{grid-column:1;white-space:normal}
+  .wl-wx>input[type=text]{grid-column:2}
+  .wl-wx>label:has(input:not(:checked))+input[type=text]{visibility:hidden}
+  .wl-nw .lnk{margin-left:0;width:100%;text-align:right}
+  /* หน้าโครงการ */
+  .dash-acts{display:grid!important;grid-template-columns:repeat(3,1fr);width:100%;gap:6px!important}
+  .dash-acts>button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:7px 6px}
+  .dash-acts>button:first-child{grid-column:1/-1;padding:10px;font-size:13.5px}
+  .m-hide{display:none}
+  .milestone-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 4px;padding:8px 10px}
+  .milestone-bar>span:first-child{grid-column:1/-1}
+  .milestone-bar>span:not(:first-child){display:none}
+  .ms-item{text-align:center;font-size:10.5px}
+  .week-sel-bar{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;padding:10px 12px}
+  .week-sel-bar>span:first-child,.week-sel-bar>select,#week-select-info{grid-column:1/-1}
+  #week-select{min-width:0!important;width:100%!important;margin:0}
+  #week-select-info:empty{display:none}
+  .tab-bar{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
+  .tab-bar.at-end{-webkit-mask-image:none;mask-image:none}
+  #tab-items table th:nth-child(2),#tab-items table td:nth-child(2){min-width:170px}
+  /* หน้าหลัก */
+  .backup-banner{padding:8px 12px}
+  .backup-banner .bb-msg:not(.open){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+  #storage-usage-info:not(.open) #storage-usage-detail{display:none}
+  #storage-usage-info:not(.open):after{content:'แตะเพื่อดูรายละเอียดรายโครงการ';color:var(--blue);display:block}
+}
 </style>
 </head>
 <body>
@@ -460,14 +512,14 @@ tr:hover td{background:var(--gray-50)}
       <div class="ud-brand-sub" style="font-size:10.5px;margin-top:1px">ส่วนควบคุมการก่อสร้าง สำนักช่าง</div>
     </div>
   </div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap">
+  <div class="tb-acts" style="display:flex;gap:8px;flex-wrap:wrap">
     <div class="bk-menu-wrap" id="cloud-wrap" style="display:none">
       <button class="btn-secondary btn-sm" id="btn-cloud" onclick="clButton(event)"><svg class=ic aria-hidden=true><use href=#i-cloud></use></svg> เข้าสู่ระบบ</button>
       <div class="bk-menu" id="cloud-menu"></div>
     </div>
-    <button class="btn-secondary btn-sm" id="btn-manual" onclick="openManual()"><svg class=ic aria-hidden=true><use href=#i-help></use></svg> คู่มือ</button>
+    <button class="btn-secondary btn-sm" id="btn-manual" onclick="openManual()"><svg class=ic aria-hidden=true><use href=#i-help></use></svg><span class="tb-lbl"> คู่มือ</span></button>
     <div class="bk-menu-wrap">
-      <button class="btn-secondary btn-sm" id="btn-backup-menu" onclick="toggleBackupMenu(event)"><svg class=ic aria-hidden=true><use href=#i-save></use></svg> สำรอง/กู้คืน ▾</button>
+      <button class="btn-secondary btn-sm" id="btn-backup-menu" onclick="toggleBackupMenu(event)"><svg class=ic aria-hidden=true><use href=#i-save></use></svg><span class="tb-lbl"> สำรอง/กู้คืน ▾</span></button>
       <div class="bk-menu" id="backup-menu">
         <button id="btn-folder-backup" onclick="closeBackupMenu();showFolderBackupModal()"><svg class=ic aria-hidden=true><use href=#i-folder></use></svg> ตั้งค่าสำรองอัตโนมัติ</button>
         <div class="bk-hint">แนะนำ — สำรองทุกอย่างลงโฟลเดอร์ในเครื่องให้เอง และใช้กู้คืน/ส่งต่อโครงการ</div>
@@ -479,7 +531,7 @@ tr:hover td{background:var(--gray-50)}
         <button onclick="closeBackupMenu();triggerZipImport()" title="กู้คืนไฟล์แนบและรูปภาพจากไฟล์ ZIP ที่เคยสำรองไว้ (เลือกได้หลายไฟล์พร้อมกัน) — ต้องนำเข้าไฟล์สำรองข้อมูล (.json) ของโครงการนั้นก่อน"><svg class=ic aria-hidden=true><use href=#i-download></use></svg> นำเข้าไฟล์แนบ/รูป (ZIP)</button>
       </div>
     </div>
-    <button class="btn-primary btn-sm" onclick="showNewProject()">+ โครงการใหม่</button>
+    <button class="btn-primary btn-sm" onclick="showNewProject()" title="โครงการใหม่">+<span class="tb-lbl"> โครงการใหม่</span></button>
   </div>
 </div>
 <input type="file" id="file-import" accept=".json" style="display:none" onchange="handleImport(event)">
@@ -492,7 +544,7 @@ tr:hover td{background:var(--gray-50)}
   <div id="backup-reminder"></div>
   <div class="page-header">
     <div><div class="page-title">โครงการทั้งหมด</div><div class="page-sub" id="proj-count"></div>
-      <div id="storage-usage-info" style="font-size:11px;color:var(--gray-400);margin-top:3px"></div>
+      <div id="storage-usage-info" style="font-size:11px;color:var(--gray-400);margin-top:3px" onclick="this.classList.toggle('open')"></div>
     </div>
   </div>
   <div class="proj-grid" id="proj-grid"></div>
@@ -506,11 +558,11 @@ tr:hover td{background:var(--gray-50)}
       <div class="page-title" id="dash-title"></div>
       <div class="page-sub" id="dash-sub"></div>
     </div>
-    <div style="display:flex;gap:7px;flex-wrap:wrap">
+    <div class="dash-acts" style="display:flex;gap:7px;flex-wrap:wrap">
       <button class="btn-primary btn-sm" onclick="openWorkLog()" title="บันทึกงานที่ทำในแต่ละวัน — ความก้าวหน้ารายสัปดาห์คำนวณให้อัตโนมัติ"><svg class=ic aria-hidden=true><use href=#i-calendar></use></svg> + บันทึกการทำงาน</button>
       <button class="btn-warning btn-sm" onclick="openPlanPage('original')"><svg class=ic aria-hidden=true><use href=#i-plan></use></svg> แผนงาน</button>
       <button class="btn-purple btn-sm" onclick="showPdfModal()"><svg class=ic aria-hidden=true><use href=#i-printer></use></svg> PDF</button>
-      <button class="btn-secondary btn-sm" onclick="downloadAttachmentsZipForProject(projects.find(x=>x.id===currentId))" title="สำรองไฟล์แนบเอกสารและรูปภาพรายสัปดาห์ของโครงการนี้เป็น ZIP"><svg class=ic aria-hidden=true><use href=#i-clip></use></svg> สำรองไฟล์แนบ+รูป</button>
+      <button class="btn-secondary btn-sm" onclick="downloadAttachmentsZipForProject(projects.find(x=>x.id===currentId))" title="สำรองไฟล์แนบเอกสารและรูปภาพรายสัปดาห์ของโครงการนี้เป็น ZIP"><svg class=ic aria-hidden=true><use href=#i-clip></use></svg> <span class="m-hide">สำรองไฟล์</span>แนบ+รูป</button>
       <button class="btn-secondary btn-sm" onclick="showEditProject()">แก้ไข</button>
       <button class="btn-danger btn-sm" onclick="deleteCurrentProject()">ลบ</button>
     </div>
@@ -810,6 +862,7 @@ tr:hover td{background:var(--gray-50)}
           <input type="checkbox" id="w-completed" onchange="toggleCompletedDate()" style="width:16px;height:16px;cursor:pointer">
           <label for="w-completed" style="font-weight:600;font-size:13px;cursor:pointer;margin:0">การก่อสร้างแล้วเสร็จ</label>
         </div>
+        <div class="wl-del-m"><button class="btn-danger btn-sm" type="button" id="w-delete-btn-m" onclick="deleteWeekEntry(Number(document.getElementById('w-period').value),true)" style="display:none"><svg class=ic aria-hidden=true><use href=#i-trash></use></svg> ลบความก้าวหน้าสัปดาห์นี้</button></div>
         <div id="completed-date-row" style="display:none;margin-bottom:4px">
           <label style="font-size:12px;color:var(--gray-500)">วันที่แล้วเสร็จ</label>
           <input id="w-completed-date" type="date" style="margin-top:4px;width:200px">
@@ -1316,7 +1369,7 @@ tr:hover td{background:var(--gray-50)}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION='11.29';
+const APP_VERSION='11.30';
 let scurveCutoffWeek=null; // v11.14 ใช้ตอนออกรายงานย้อนหลัง: เส้น % จริงแสดงถึงสัปดาห์ที่ออกรายงานเท่านั้น
 document.addEventListener('input',e=>{if(e.target&&e.target.closest&&e.target.closest('#item-rows')){updateFormDiscountNote();onContractValInput();}});
 const APP_NAME='UD-CM Hub ระบบบริหารงานก่อสร้าง';
@@ -3352,6 +3405,7 @@ const MANUAL_SECTIONS=[
 
 {id:'changelog',title:'มีอะไรใหม่ในแต่ละเวอร์ชัน',html:`
 <ul class="cl">
+<li><b>v11.30</b> — มือถือ: แถบหัวเหลือไอคอนแถวเดียว · หน้าต่างเต็มจอ ปุ่มบันทึก/ปิดติดล่างจอ · ปุ่มในบันทึกการทำงาน หน้าโครงการ แถบเฝ้าระวัง ช่องเลือกสัปดาห์ จัดใหม่ไม่ซ้อนกัน · ช่องเวลาสภาพอากาศแสดงเมื่อติ๊ก · ตารางรายการงานไม่บีบชื่องาน · ข้อความเตือนสำรองและพื้นที่จัดเก็บย่อ แตะเพื่อดู (จอ PC เหมือนเดิม)</li>
 <li><b>v11.29</b> — iPhone/iPad: เพิ่มเป็นไอคอนบนหน้าจอโฮมแล้วเปิดเต็มจอแบบแอป · แก้ Safari บล็อกหน้าต่างเข้าสู่ระบบ Google (โหลดไลบรารีรอไว้ก่อน แล้วเปิดหน้าต่างทันทีที่กด)</li>
 <li><b>v11.28</b> — รายงานประจำวัน: วันไม่มีการดำเนินงานที่ติดกัน รวมเป็นฉบับเดียวได้เฉพาะในสัปดาห์เดียวกัน (เดิมรวบวันของสัปดาห์ก่อนมาด้วย) · เพิ่มเหตุผล <b>ยังไม่เข้างาน</b></li>
 <li><b>v11.27</b> — บันทึกการทำงาน: ข้อความ "คงเหลือ" และป้าย (ครบแล้ว)/(คงเหลือ) ในรายการเลือกงาน นับยอด <b>ถึงวันที่ของวันนั้น</b> (เดิมนับรวมวันหลังด้วย จึงขึ้นครบตั้งแต่วันแรก) · กดบันทึกแล้วยอดสะสมของรายการใดเกินปริมาณ BOQ (หรือเกิน 100%) จะเตือนให้ยืนยันก่อน</li>
@@ -3529,7 +3583,7 @@ function renderBackupReminder(){
     ?`ยังไม่เคยสำรองไฟล์แนบและรูปภาพ (ZIP) — ไฟล์เหล่านี้ไม่ติดไปกับไฟล์สำรองข้อมูล (.json) และเก็บอยู่ในเบราว์เซอร์นี้เท่านั้น`
     :`ยังไม่ได้สำรองไฟล์แนบและรูปภาพ (ZIP) มา <b>${zDays} วัน</b>แล้ว`);
   wrap.innerHTML=`<div class="backup-banner">
-    <div><svg class=ic aria-hidden=true><use href=#i-save></use></svg> <b>${msgs.join('<br>')}</b></div>
+    <div class="bb-msg" onclick="this.classList.toggle('open')"><svg class=ic aria-hidden=true><use href=#i-save></use></svg> <b>${msgs.join('<br>')}</b></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap">
       <button class="btn-secondary btn-sm" onclick="document.getElementById('backup-reminder').innerHTML=''">ปิด</button>
       ${fbSupported()&&!_fb.handle?`<button class="btn-primary btn-sm" onclick="showFolderBackupModal()"><svg class=ic aria-hidden=true><use href=#i-folder></use></svg> ตั้งสำรองอัตโนมัติ</button>`:''}
@@ -5442,6 +5496,7 @@ function updateWeekDeleteBtn(p){
   if(!b)return;
   const w=Number(document.getElementById('w-period').value);
   b.style.display=(p.history||[]).some(h=>Number(h.period)===w)?'':'none';
+  const bm=document.getElementById('w-delete-btn-m');if(bm)bm.style.display=b.style.display; // v11.30 ปุ่มลบบนมือถือ (อยู่ท้ายสรุป)
 }
 function onWeekPeriodChange(){
   const p=projects.find(x=>x.id===currentId);
@@ -8420,6 +8475,9 @@ function deleteCurrentProject(){
 }
 
 // ── Tab ───────────────────────────────────────────────────
+// v11.30 มือถือ: แถบแท็บเลื่อนได้ → เงาจางขอบขวาจนกว่าจะเลื่อนสุด
+function tabBarFadeInit(){document.querySelectorAll('.tab-bar').forEach(el=>{if(el._fade)return;el._fade=1;const f=()=>el.classList.toggle('at-end',el.scrollLeft+el.clientWidth>=el.scrollWidth-4);el.addEventListener('scroll',f,{passive:true});window.addEventListener('resize',f);setTimeout(f,0)})}
+document.addEventListener('DOMContentLoaded',tabBarFadeInit);
 function switchTab(name,btn){
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
   if(btn)btn.classList.add('active');
