@@ -452,7 +452,7 @@ tr:hover td{background:var(--gray-50)}
 .wl-del-m{display:none}
 @media(max-width:640px){
   .topbar{padding:0 10px;gap:8px}
-  .topbar .tb-lbl,#app-version-badge{display:none}
+  .topbar .tb-lbl,#app-version-badge,.topbar .ud-brand-name{display:none}
   .topbar .tb-acts{flex-wrap:nowrap!important;gap:6px!important;flex:none}
   .topbar .tb-acts .btn-sm{padding:6px 10px;white-space:nowrap}
   #btn-cloud{max-width:150px;overflow:hidden;text-overflow:ellipsis}
@@ -492,6 +492,8 @@ tr:hover td{background:var(--gray-50)}
   #week-select-info:empty{display:none}
   .tab-bar{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
   .tab-bar.at-end{-webkit-mask-image:none;mask-image:none}
+  .dp-row>.dp-entity-select,.dp-row>.dp-other-text,.dp-row>.dp-remain-hint{flex:1 1 100%!important;min-width:0!important}
+  .dp-row>.dp-qty,.dp-row>.dp-pct,.dp-row>.dp-other-unit{flex:1 1 0;width:auto!important;min-width:0}
   #tab-items table th:nth-child(2),#tab-items table td:nth-child(2){min-width:170px}
   /* หน้าหลัก */
   .backup-banner{padding:8px 12px}
@@ -2909,7 +2911,7 @@ function fbRenderMenuButton(){
   if(!mb)return;
   const warn=!!(_fb.handle&&(_fb.perm!=='granted'||_fb.lastErr));
   const ok=!!(_fb.handle&&!warn);
-  mb.innerHTML=(warn?'<svg class=ic aria-hidden=true><use href=#i-alert></use></svg> ':'<svg class=ic aria-hidden=true><use href=#i-save></use></svg> ')+'สำรอง/กู้คืน'+(ok?' ✓':'')+' ▾';
+  mb.innerHTML=(warn?'<svg class=ic aria-hidden=true><use href=#i-alert></use></svg> ':'<svg class=ic aria-hidden=true><use href=#i-save></use></svg> ')+'<span class="tb-lbl">สำรอง/กู้คืน</span>'+(ok?' ✓':'')+'<span class="tb-lbl"> ▾</span>';
   mb.className=warn?'btn-warning btn-sm':'btn-secondary btn-sm';
   mb.title=warn?'การสำรองอัตโนมัติหยุดหรือมีปัญหา — เปิดเมนูแล้วกด ตั้งค่าสำรองอัตโนมัติ':(ok?'สำรองอัตโนมัติทำงานอยู่':'ยังไม่ได้ตั้งสำรองอัตโนมัติ');
 }
@@ -8476,7 +8478,7 @@ function deleteCurrentProject(){
 
 // ── Tab ───────────────────────────────────────────────────
 // v11.30 มือถือ: แถบแท็บเลื่อนได้ → เงาจางขอบขวาจนกว่าจะเลื่อนสุด
-function tabBarFadeInit(){document.querySelectorAll('.tab-bar').forEach(el=>{if(el._fade)return;el._fade=1;const f=()=>el.classList.toggle('at-end',el.scrollLeft+el.clientWidth>=el.scrollWidth-4);el.addEventListener('scroll',f,{passive:true});window.addEventListener('resize',f);setTimeout(f,0)})}
+function tabBarFadeInit(){document.querySelectorAll('.tab-bar').forEach(el=>{if(el._fade)return;el._fade=1;const f=()=>{if(!el.clientWidth)return;el.classList.toggle('at-end',el.scrollLeft+el.clientWidth>=el.scrollWidth-4)};el.addEventListener('scroll',f,{passive:true});window.addEventListener('resize',f);try{new ResizeObserver(f).observe(el)}catch(e){}setTimeout(f,0)})}
 document.addEventListener('DOMContentLoaded',tabBarFadeInit);
 function switchTab(name,btn){
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
