@@ -8,6 +8,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f766e">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="UD-CM Hub">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='15' fill='white'%3EUD%3C/text%3E%3C/svg%3E">
@@ -1312,7 +1316,7 @@ tr:hover td{background:var(--gray-50)}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION='11.28';
+const APP_VERSION='11.29';
 let scurveCutoffWeek=null; // v11.14 ใช้ตอนออกรายงานย้อนหลัง: เส้น % จริงแสดงถึงสัปดาห์ที่ออกรายงานเท่านั้น
 document.addEventListener('input',e=>{if(e.target&&e.target.closest&&e.target.closest('#item-rows')){updateFormDiscountNote();onContractValInput();}});
 const APP_NAME='UD-CM Hub ระบบบริหารงานก่อสร้าง';
@@ -2404,15 +2408,19 @@ async function clBoot(){
   window.addEventListener('focus',()=>{if(_cl.user&&Date.now()-_cl.lastPull>60000)clSyncNow()});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&_cl.timer){clearTimeout(_cl.timer);_cl.timer=null;clSyncNow()}});
   let on=null;try{on=localStorage.getItem(CL_ON_KEY)}catch(e){}
-  if(on!=='1')return;
+  // v11.29 ยังไม่เคยเข้าสู่ระบบ → โหลดไลบรารีรอไว้เบื้องหลัง เพื่อให้กด "เข้าสู่ระบบ" แล้วเปิดหน้าต่าง Google ได้ทันที
+  // (Safari/iPhone บล็อกหน้าต่างที่เปิดหลังรอโหลดไฟล์นานเกินจังหวะที่ผู้ใช้กด)
+  if(on!=='1'){setTimeout(()=>{clInitSdk().catch(()=>{})},1500);return}
   try{_cl.status='connecting';clRenderButton();await clInitSdk()}catch(e){_cl.status='error';_cl.msg=e.message;clRenderButton()}
 }
 async function clLogin(){
   closeCloudMenu();
   if(!clAvailable()){alert('เข้าสู่ระบบได้เฉพาะเมื่อเปิดผ่านเว็บไซต์ https://ppaocharoen.github.io/UD-CMHub/ — เปิดจากไฟล์ในเครื่องไม่ได้');return}
+  const wasReady=_cl.ready;
   try{
     _cl.status='connecting';clRenderButton();
-    await clInitSdk();
+    // v11.29 ไลบรารีพร้อมแล้ว → เปิดหน้าต่างทันทีในจังหวะที่กด (ไม่มี await คั่น) ไม่งั้น Safari/iPhone บล็อก pop-up
+    if(!wasReady)await clInitSdk();
     const prov=new firebase.auth.GoogleAuthProvider();
     prov.setCustomParameters({prompt:'select_account'});
     await firebase.auth().signInWithPopup(prov);
@@ -2420,7 +2428,9 @@ async function clLogin(){
     _cl.status=_cl.user?'ok':'off';clRenderButton();
     const code=e&&e.code||'';
     if(code==='auth/popup-closed-by-user'||code==='auth/cancelled-popup-request')return;
-    if(code==='auth/popup-blocked'){alert('เบราว์เซอร์บล็อกหน้าต่างเข้าสู่ระบบ — กดอนุญาต pop-up ของเว็บนี้ แล้วลองอีกครั้ง');return}
+    if(code==='auth/popup-blocked'){
+      if(!wasReady&&_cl.ready){alert('ระบบพร้อมแล้ว — กด "เข้าสู่ระบบ" อีกครั้ง');return} // ครั้งแรกที่ต้องรอโหลดไลบรารี
+      alert('เบราว์เซอร์บล็อกหน้าต่างเข้าสู่ระบบ — กดอนุญาต pop-up ของเว็บนี้ แล้วลองอีกครั้ง\n(iPhone: การตั้งค่า → แอป → Safari → ปิด "ปิดกั้นหน้าต่างที่แสดงขึ้น")');return}
     if(code==='auth/unauthorized-domain'){alert('โดเมนนี้ยังไม่ได้รับอนุญาตใน Firebase (Authentication → Settings → Authorized domains)');return}
     alert('เข้าสู่ระบบไม่สำเร็จ: '+(e.message||e));
   }
@@ -3220,6 +3230,7 @@ const MANUAL_SECTIONS=[
 <li>เมื่อผู้ดูแลระบบอนุมัติแล้ว ระบบตรวจสถานะให้เองเป็นระยะ หรือกดปุ่มคลาวด์ → <b>ตรวจสถานะอีกครั้ง</b> แล้วจะเริ่มซิงก์ทันที · ถ้าไม่ได้รับอนุมัติ แก้ข้อมูลแล้วส่งคำขอใหม่ได้จากเมนูเดียวกัน</li>
 <li><b>ผู้ดูแลระบบ:</b> ปุ่มคลาวด์ → <b>อนุมัติผู้ใช้งาน</b> (มีตัวเลขบอกจำนวนที่รอ) เห็นรายชื่อพร้อมตำแหน่ง/หน่วยงาน/อีเมล กด <b>อนุมัติ</b> / <b>ไม่อนุมัติ</b> หรือ <b>ระงับ</b> ผู้ที่อนุมัติไปแล้ว (หยุดการซิงก์ทันที ข้อมูลเดิมบนคลาวด์ของผู้ใช้ยังอยู่) · สิทธิ์นี้บังคับที่เซิร์ฟเวอร์ ผู้ใช้อนุมัติตัวเองไม่ได้</li>
 <li>แต่ละบัญชีเห็นได้เฉพาะข้อมูลของตัวเอง (คนอื่นที่เปิดเว็บเดียวกันไม่เห็น)</li>
+<li><b>ใช้บน iPhone / iPad เหมือนแอป:</b> เปิดเว็บใน <b>Safari</b> → ปุ่มแชร์ → <b>เพิ่มไปยังหน้าจอโฮม</b> → เปิดจากไอคอน UD-CM Hub แล้วเข้าสู่ระบบ ข้อมูลโครงการจะซิงก์มาจากคลาวด์ (ข้อมูลในไอคอนแยกจาก Safari ต้องเข้าสู่ระบบในไอคอนอีกครั้ง) · ถ้าขึ้นว่าบล็อกหน้าต่าง ให้กดเข้าสู่ระบบอีกครั้ง</li>
 <li><b>รูปภาพและไฟล์แนบไม่ขึ้นคลาวด์</b> — ยังเก็บในเครื่อง ใช้ <svg class=ic aria-hidden=true><use href=#i-save></use></svg> สำรอง/กู้คืน (โฟลเดอร์สำรอง หรือ ZIP) ย้ายไปเครื่องใหม่ตามเดิม ในเครื่องใหม่ไฟล์แนบจะขึ้นป้าย <svg class=ic aria-hidden=true><use href=#i-alert></use></svg> ไม่พบตัวไฟล์ จนกว่าจะกู้คืน</li>
 <li>ถ้าโครงการถูกแก้ <b>ทั้งในเครื่องนี้และในเครื่องอื่น</b> ก่อนซิงก์ ระบบจะถามให้เลือก: ใช้ของเครื่องนี้ / ใช้ของคลาวด์ (ดาวน์โหลดไฟล์สำรองของเครื่องนี้ให้ก่อน) / เก็บทั้งสองชุด — ไม่ทับกันเงียบ ๆ</li>
 <li>ลบโครงการ = ลบจากคลาวด์ด้วย (เครื่องอื่นจะลบตามเมื่อซิงก์)</li>
@@ -3341,6 +3352,7 @@ const MANUAL_SECTIONS=[
 
 {id:'changelog',title:'มีอะไรใหม่ในแต่ละเวอร์ชัน',html:`
 <ul class="cl">
+<li><b>v11.29</b> — iPhone/iPad: เพิ่มเป็นไอคอนบนหน้าจอโฮมแล้วเปิดเต็มจอแบบแอป · แก้ Safari บล็อกหน้าต่างเข้าสู่ระบบ Google (โหลดไลบรารีรอไว้ก่อน แล้วเปิดหน้าต่างทันทีที่กด)</li>
 <li><b>v11.28</b> — รายงานประจำวัน: วันไม่มีการดำเนินงานที่ติดกัน รวมเป็นฉบับเดียวได้เฉพาะในสัปดาห์เดียวกัน (เดิมรวบวันของสัปดาห์ก่อนมาด้วย) · เพิ่มเหตุผล <b>ยังไม่เข้างาน</b></li>
 <li><b>v11.27</b> — บันทึกการทำงาน: ข้อความ "คงเหลือ" และป้าย (ครบแล้ว)/(คงเหลือ) ในรายการเลือกงาน นับยอด <b>ถึงวันที่ของวันนั้น</b> (เดิมนับรวมวันหลังด้วย จึงขึ้นครบตั้งแต่วันแรก) · กดบันทึกแล้วยอดสะสมของรายการใดเกินปริมาณ BOQ (หรือเกิน 100%) จะเตือนให้ยืนยันก่อน</li>
 <li><b>v11.26</b> — บันทึกการทำงาน: ติ๊ก "ไม่มีการดำเนินงานในวันนี้" แล้วเหตุผลเริ่มต้นเป็น <b>ผู้รับจ้างหยุดงาน</b> (เดิม วันหยุด) · ปุ่มทำทั้งสัปดาห์ก็ใช้ค่านี้</li>
