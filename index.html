@@ -492,8 +492,8 @@ tr:hover td{background:var(--gray-50)}
   #week-select-info:empty{display:none}
   .tab-bar{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
   .tab-bar.at-end{-webkit-mask-image:none;mask-image:none}
-  .dp-row>.dp-entity-select,.dp-row>.dp-other-text,.dp-row>.dp-remain-hint{flex:1 1 100%!important;min-width:0!important}
-  .dp-row>.dp-remain-hint{order:9}.dp-row>.dp-remain-hint:empty{display:none}
+  .dp-row>.dp-entity-select,.dp-row>.dp-other-text{flex:1 1 100%!important;min-width:0!important}
+  .dp-row>.dp-remain-hint:empty{display:none}
   .dp-row>.dp-qty,.dp-row>.dp-pct,.dp-row>.dp-other-unit{flex:1 1 0;width:auto!important;min-width:0}
   #tab-items table th:nth-child(2),#tab-items table td:nth-child(2){min-width:170px}
   /* หน้าหลัก */
@@ -501,6 +501,20 @@ tr:hover td{background:var(--gray-50)}
   .backup-banner .bb-msg:not(.open){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
   #storage-usage-info:not(.open) #storage-usage-detail{display:none}
   #storage-usage-info:not(.open):after{content:'แตะเพื่อดูรายละเอียดรายโครงการ';color:var(--blue);display:block}
+}
+
+/* v11.31 ป้ายรูปแบบรายงานในแถวบันทึกการทำงาน · ตัวอย่างบรรทัดในรายการรายงานประจำวัน */
+.dp-br{display:none}
+.dp-mode-chip{font-size:10.5px;padding:2px 9px;border-radius:10px;border:1px solid var(--gray-200);background:#fff;color:var(--gray-600);white-space:nowrap;font-family:inherit;cursor:pointer}
+.dp-mode-chip.m-qty{border-color:#9fd3c4;background:#e4f5ee;color:#1d6b45}
+.dp-mode-chip.m-pct{border-color:#b9d4f0;background:#eaf3fc;color:#1f5f9e}
+.dp-mode-chip.m-hide{color:var(--gray-400);text-decoration:line-through}
+.dp-mode-chip.day{border-style:dashed;border-color:#e0b34d}
+.dr-pv{font-size:11.5px;color:var(--gray-600);margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:640px){
+  .dp-br{display:block;flex-basis:100%;height:0;order:8}
+  .dp-row>.dp-mode-chip{order:9}
+  .dp-row>.dp-remain-hint{order:10;flex:1 1 0!important;min-width:0!important}
 }
 </style>
 </head>
@@ -1372,7 +1386,7 @@ tr:hover td{background:var(--gray-50)}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION='11.30';
+const APP_VERSION='11.31';
 let scurveCutoffWeek=null; // v11.14 ใช้ตอนออกรายงานย้อนหลัง: เส้น % จริงแสดงถึงสัปดาห์ที่ออกรายงานเท่านั้น
 document.addEventListener('input',e=>{if(e.target&&e.target.closest&&e.target.closest('#item-rows')){updateFormDiscountNote();onContractValInput();}});
 const APP_NAME='UD-CM Hub ระบบบริหารงานก่อสร้าง';
@@ -3408,6 +3422,7 @@ const MANUAL_SECTIONS=[
 
 {id:'changelog',title:'มีอะไรใหม่ในแต่ละเวอร์ชัน',html:`
 <ul class="cl">
+<li><b>v11.31</b> — รายงานประจำวัน: เลือกแสดงเป็น % / ปริมาณ / ชื่ออย่างเดียว <b>ครั้งเดียวต่อรายการ ใช้ทุกวัน</b> (ยกเว้นเฉพาะวันได้) · หน้าบันทึกการทำงานมีป้าย "รายงาน: …" ในแต่ละแถว กดเปลี่ยนได้ทันที · รายการรายงานประจำวันแสดงตัวอย่างบรรทัดที่จะพิมพ์</li>
 <li><b>v11.30</b> — มือถือ: แถบหัวเหลือไอคอนแถวเดียว · หน้าต่างเต็มจอ ปุ่มบันทึก/ปิดติดล่างจอ · ปุ่มในบันทึกการทำงาน หน้าโครงการ แถบเฝ้าระวัง ช่องเลือกสัปดาห์ จัดใหม่ไม่ซ้อนกัน · ช่องเวลาสภาพอากาศแสดงเมื่อติ๊ก · ตารางรายการงานไม่บีบชื่องาน · ข้อความเตือนสำรองและพื้นที่จัดเก็บย่อ แตะเพื่อดู (จอ PC เหมือนเดิม)</li>
 <li><b>v11.29</b> — iPhone/iPad: เพิ่มเป็นไอคอนบนหน้าจอโฮมแล้วเปิดเต็มจอแบบแอป · แก้ Safari บล็อกหน้าต่างเข้าสู่ระบบ Google (โหลดไลบรารีรอไว้ก่อน แล้วเปิดหน้าต่างทันทีที่กด)</li>
 <li><b>v11.28</b> — รายงานประจำวัน: วันไม่มีการดำเนินงานที่ติดกัน รวมเป็นฉบับเดียวได้เฉพาะในสัปดาห์เดียวกัน (เดิมรวบวันของสัปดาห์ก่อนมาด้วย) · เพิ่มเหตุผล <b>ยังไม่เข้างาน</b></li>
@@ -6153,8 +6168,23 @@ function dpAmountText(p,entityId,info,mode,addQty,addPct,parts,asOf){
   if(parts.includes('remain')&&cum!=null)out.push('คงเหลือ '+f(Math.max(0,tot-cum)));
   return out.join(' · ');
 }
+// v11.31 รูปแบบแสดงผลในรายงานประจำวัน: ตั้งเฉพาะวัน (e.displayMode) → ตั้งตามรายการทุกวัน (p.dpEntityModes) → 'pct'
+// งานอื่น/ไม่มีการดำเนินงาน ใช้เฉพาะวันเท่านั้น
+function dpModeOf(p,e){
+  if(!e)return 'pct';
+  if(e.displayMode)return e.displayMode;
+  if(e.entityId===DP_NONE_VALUE||e.entityId===DP_OTHER_VALUE)return 'pct';
+  return (p&&p.dpEntityModes&&p.dpEntityModes[e.entityId])||'pct';
+}
+// ตั้งรูปแบบของรายการทุกวัน — ล้างที่ตั้งเฉพาะวันของรายการนั้นทั้งหมด (รวมร่างที่ยังไม่บันทึกในหน้าบันทึกการทำงาน)
+function dpSetEntityMode(p,entityId,mode){
+  p.dpEntityModes=p.dpEntityModes||{};
+  if(mode==='pct')delete p.dpEntityModes[entityId];else p.dpEntityModes[entityId]=mode;
+  (p.dailyProgress||[]).forEach(e=>{if(e.entityId===entityId)delete e.displayMode});
+  if(typeof wlDrafts==='object'&&wlDrafts)Object.values(wlDrafts).forEach(a=>(a||[]).forEach(e=>{if(e.entityId===entityId)delete e.displayMode}));
+}
 function dpQtyLabel(e,info,qty,modeOverride,ctx){
-  const mode=modeOverride||e.displayMode||'pct';
+  const mode=modeOverride||(ctx&&ctx.p?dpModeOf(ctx.p,e):e.displayMode)||'pct';
   if(mode==='name')return '';
   const pct=info.qtyTotal>0?qty/info.qtyTotal*100:0;
   if(ctx)return dpAmountText(ctx.p,e.entityId,info,mode,qty,pct,ctx.parts,ctx.asOf);
@@ -6315,7 +6345,7 @@ function buildDpReportLines(p,dFrom,dTo){
   const entries=(p.dailyProgress||[]).filter(e=>e.date>=dFrom&&e.date<=dTo);
   const {groups,raw,els}=dpCollectGroups(p,entries);
   const meta=p.dpGroupMeta||{};
-  const modeOf=(id,e)=>e.displayMode||'pct';
+  const modeOf=(id,e)=>dpModeOf(p,e);
   return raw.map(l=>{
     if(l.kind==='group'){
       const g=groups[l.key],m=meta[dFrom+'|'+g.key]||{},gm=m.modes||{};
@@ -6325,7 +6355,7 @@ function buildDpReportLines(p,dFrom,dTo){
     }
     const e=l.e;
     if(e.entityId!==DP_NONE_VALUE&&e.entityId!==DP_OTHER_VALUE&&!l.info)return null;
-    const hidden=(e.displayMode||'pct')==='hide';
+    const hidden=dpModeOf(p,e)==='hide';
     if(l.covered>0){
       const rem=(Number(e.qty)||0)-l.covered;
       if(rem<=0.005)return{kind:'entry',e,text:null,covered:'full',hidden};
@@ -6438,7 +6468,7 @@ function formatDpDisplayText(p,e){
   }
   const info=resolveDpEntityInfo(p,e.entityId);
   if(!info)return null;
-  const mode=e.displayMode||'pct';
+  const mode=dpModeOf(p,e);
   let qtyText='';
   if(mode!=='name'){
     const parts=e.displayParts||dpDefaultParts(p);
@@ -6556,8 +6586,10 @@ function addDpEntryRow(dateStr,existing){
     <span class="dp-unit" style="font-size:11px;color:var(--gray-400);min-width:26px"></span>
     <input type="text" class="dp-other-unit" placeholder="หน่วย" maxlength="20" style="width:70px;display:none" value="${escH(existing&&existing.unit||'')}">
     <input type="number" class="dp-pct" placeholder="% ที่ทำวันนี้" min="0" max="100" step="0.01" style="width:90px" value="${existing&&existing.pct?fmt(existing.pct,2):''}" oninput="onDpPctInput(this)">
-    <span class="dp-remain-hint" style="font-size:10.5px;color:var(--purple);min-width:0"></span>
-    <button class="btn-icon" type="button" onclick="this.closest('.dp-row').remove()" title="ลบ">✕</button>`;
+    <button class="btn-icon" type="button" onclick="this.closest('.dp-row').remove()" title="ลบ">✕</button>
+    <span class="dp-br"></span>
+    <button type="button" class="dp-mode-chip" onclick="dpCycleMode(this)" title="รูปแบบที่แสดงในรายงานประจำวัน — กดเพื่อเปลี่ยน (ใช้กับรายการนี้ทุกวัน)" style="display:none"></button>
+    <span class="dp-remain-hint" style="font-size:10.5px;color:var(--purple);min-width:0"></span>`;
   container.appendChild(row);
   onDpEntitySelectChange(row.querySelector('.dp-entity-select'));
 }
@@ -6600,6 +6632,35 @@ function onDpEntitySelectChange(sel){
     unitSpan.textContent='';
   }
   updateDpRemainHint(row);
+  dpRefreshModeChip(row);
+}
+// v11.31 ป้าย "รายงาน: …" ในแถวบันทึกการทำงาน — บอกว่ารายการนี้จะแสดงในรายงานประจำวันแบบไหน กดวนเปลี่ยนได้
+function dpRowEntry(p,row){const id=row.dataset.entryId;return id?(p.dailyProgress||[]).find(x=>x.id===id):null}
+function dpRefreshModeChip(row){
+  const chip=row.querySelector('.dp-mode-chip');if(!chip)return;
+  const p=projects.find(x=>x.id===currentId);
+  const val=(row.querySelector('.dp-entity-select')||{}).value||'';
+  if(!p||!val||val===DP_NONE_VALUE||val===DP_OTHER_VALUE){chip.style.display='none';return}
+  const e=dpRowEntry(p,row);
+  const mode=e&&e.entityId===val?dpModeOf(p,e):dpModeOf(p,{entityId:val});
+  const day=!!(e&&e.entityId===val&&e.displayMode);
+  chip.style.display='';
+  chip.className='dp-mode-chip m-'+mode+(day?' day':'');
+  chip.textContent='รายงาน: '+(DP_MODE_LBL[mode]||mode)+(day?' (เฉพาะวัน)':'')+' ▾';
+}
+function dpCycleMode(chip){
+  const row=chip.closest('.dp-row');
+  const p=projects.find(x=>x.id===currentId);if(!p)return;
+  const val=row.querySelector('.dp-entity-select').value;
+  const isSub=val.indexOf('::')>=0;
+  const order=isSub?['pct','qty','name','hide']:['pct','name','hide'];
+  const e=dpRowEntry(p,row);
+  const own=e&&e.entityId===val&&e.displayMode;
+  const cur=own?e.displayMode:dpModeOf(p,{entityId:val});
+  const next=order[(order.indexOf(cur)+1)%order.length]||'pct';
+  if(own)e.displayMode=next;else dpSetEntityMode(p,val,next);
+  save(projects);
+  document.querySelectorAll('#modal-week .dp-row').forEach(r=>{const v=(r.querySelector('.dp-entity-select')||{}).value;if(v===val)dpRefreshModeChip(r)});
 }
 // อัปเดตข้อความ "คงเหลือ" ของแถวหนึ่ง ตามรายการที่เลือกอยู่ (หักยอดของแถวนี้เองออกก่อน กันนับซ้ำถ้าเป็นการแก้ไขรายการเดิม)
 function updateDpRemainHint(row){
@@ -9549,9 +9610,11 @@ function renderDailyReportList(){
       </div>
     </div>`;
     const dpCount=(p.dailyProgress||[]).filter(e=>e.date>=d.date&&e.date<=dEndDate).length;
+    // v11.31 ตัวอย่างบรรทัดที่จะพิมพ์ (จากบันทึกรายวัน) — เห็นรูปแบบปริมาณ/% โดยไม่ต้องเปิด
+    let pv=[];try{pv=buildDpReportLines(p,d.date,dEndDate).filter(l=>!l.hidden&&l.text).map(l=>l.text)}catch(err){}
     return`
     <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--gray-100);border-radius:6px;margin-bottom:6px">
-      <div style="font-size:12.5px"><strong>${thDate(d.date)}${d.dateTo?' – '+thDate(d.dateTo):''}</strong> <span style="color:var(--gray-400)">· ${(d.items||[]).length} รายการงาน · แรงงาน ${sumLabor(d.labor)} คน</span>${dpCount?` <span style="color:var(--purple)">· <svg class=ic aria-hidden=true><use href=#i-calendar></use></svg> ${dpCount} รายการก้าวหน้ารายวัน</span>`:''}</div>
+      <div style="font-size:12.5px;min-width:0;flex:1"><strong>${thDate(d.date)}${d.dateTo?' – '+thDate(d.dateTo):''}</strong> <span style="color:var(--gray-400)">· ${(d.items||[]).length} รายการงาน · แรงงาน ${sumLabor(d.labor)} คน</span>${dpCount?` <span style="color:var(--purple)">· <svg class=ic aria-hidden=true><use href=#i-calendar></use></svg> ${dpCount} รายการก้าวหน้ารายวัน</span>`:''}${pv.length?`<div class="dr-pv" title="${escH(pv.join('\n'))}">${pv.map(t=>escH(t)).join(' · ')}</div>`:''}</div>
       <div style="display:flex;gap:6px">
         <button class="btn-secondary btn-sm" onclick="showDailyReportModal('${escJ(d.id)}')">แก้ไข</button>
         <button class="btn-purple btn-sm" onclick="printDailyReportSingle('${escJ(d.id)}')"><svg class=ic aria-hidden=true><use href=#i-printer></use></svg></button>
@@ -9629,8 +9692,9 @@ function refreshDrAutoItemsPreview(){
     const disp=formatDpDisplayText(p,e);
     if(!disp)return '';
     const isNone=e.entityId===DP_NONE_VALUE;
-    const modeVal=e.displayMode||'pct';
+    const modeVal=dpModeOf(p,e);
     const hidden=modeVal==='hide';
+    const isItem=!isNone&&!disp.isOther;
     const ln=lineOf[e.id];
     if(ln&&ln.covered==='full')return ''; // v10.10: อยู่ในหัวข้อ ครบแล้ว — ไม่แสดงซ้ำ (ไม่ได้พิมพ์อยู่แล้ว)
     const lineText=isNone?'ไม่มีการดำเนินงาน':(ln&&ln.covered==='full'?disp.name+' — อยู่ในหัวข้อชิ้นส่วนด้านบน':ln&&ln.covered==='part'?ln.text+' + ส่วนที่เหลืออยู่ในหัวข้อชิ้นส่วน':(disp.name+(disp.qtyText?' ('+disp.qtyText+')':'')));
@@ -9653,6 +9717,10 @@ function refreshDrAutoItemsPreview(){
         <select data-entry-id="${escH(e.id)}" onchange="onDrAutoModeChange(this)" style="flex:1;font-size:11px;padding:2px 4px;min-width:0">
           ${opts}
         </select>
+        ${isItem?`<select data-entry-id="${escH(e.id)}" onchange="onDrModeScopeChange(this)" title="ทุกวัน = ใช้กับรายการนี้ทุกวัน รวมวันที่จะบันทึกต่อไป · เฉพาะวันนี้ = ยกเว้นเฉพาะวันนี้" style="flex:none;width:auto;font-size:11px;padding:2px 4px;${e.displayMode?'background:#fff4dc;color:#8a5a00':''}">
+          <option value="all" ${e.displayMode?'':'selected'}>ทุกวัน</option>
+          <option value="day" ${e.displayMode?'selected':''}>เฉพาะวันนี้</option>
+        </select>`:''}
         <input type="text" data-entry-id="${escH(e.id)}" onchange="onDrStaChange(this)" value="${escH(e.sta||'')}" placeholder="STA." style="flex:1;font-size:11px;padding:2px 4px;min-width:0">
       </div>
       ${!isNone&&!disp.isOther?dpPartsChips('dr',e.id,e.displayParts||dpDefaultParts(p),modeVal==='name'||hidden):''}
@@ -9724,7 +9792,22 @@ function onDrAutoModeChange(sel){
   if(!p)return;
   const entry=(p.dailyProgress||[]).find(x=>x.id===sel.dataset.entryId);
   if(!entry)return;
-  entry.displayMode=sel.value;
+  const isItem=entry.entityId!==DP_NONE_VALUE&&entry.entityId!==DP_OTHER_VALUE;
+  if(isItem&&!entry.displayMode)dpSetEntityMode(p,entry.entityId,sel.value); // v11.31 ตั้ง "ทุกวัน" → จำตามรายการ
+  else entry.displayMode=sel.value;
+  save(projects);
+  refreshDrAutoItemsPreview();
+}
+function onDrModeScopeChange(sel){
+  const p=projects.find(x=>x.id===currentId);if(!p)return;
+  const entry=(p.dailyProgress||[]).find(x=>x.id===sel.dataset.entryId);if(!entry)return;
+  const cur=dpModeOf(p,entry);
+  if(sel.value==='day')entry.displayMode=cur;
+  else{
+    const others=(p.dailyProgress||[]).filter(e=>e.entityId===entry.entityId&&e.id!==entry.id&&e.displayMode).length;
+    if(others&&!confirm(`รายการนี้มีวันอื่นที่ตั้ง "เฉพาะวัน" ไว้ ${others} วัน — ใช้ "${DP_MODE_LBL[cur]||cur}" กับทุกวันแทน?`)){sel.value='day';return}
+    dpSetEntityMode(p,entry.entityId,cur);
+  }
   save(projects);
   refreshDrAutoItemsPreview();
 }
